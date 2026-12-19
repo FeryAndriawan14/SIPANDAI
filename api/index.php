@@ -21,16 +21,14 @@ foreach ($overrides as $key => $value) {
     $_SERVER[$key] = $value;
 }
 
-$dirs = [
+foreach ([
     '/tmp/storage/app',
     '/tmp/storage/framework/cache/data',
     '/tmp/storage/framework/sessions',
     '/tmp/storage/framework/views',
     '/tmp/storage/logs',
     '/tmp/bootstrap/cache',
-];
-
-foreach ($dirs as $dir) {
+] as $dir) {
     if (!is_dir($dir)) {
         mkdir($dir, 0777, true);
     }
