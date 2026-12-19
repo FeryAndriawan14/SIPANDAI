@@ -1,35 +1,45 @@
 <?php
 
-// 1. Definisikan jalur direktori aman di /tmp Vercel
-$tmpStorage = '/tmp/storage';
-$tmpBootstrapCache = '/tmp/bootstrap/cache';
+use Illuminate\Foundation\Application;
+use Illuminate\Http\Request;
+
+$overrides = [
+    'LOG_CHANNEL' => 'stderr',
+    'CACHE_STORE' => 'array',
+    'SESSION_DRIVER' => 'cookie',
+    'VIEW_COMPILED_PATH' => '/tmp/storage/framework/views',
+    'APP_CONFIG_CACHE' => '/tmp/bootstrap/cache/config.php',
+    'APP_EVENTS_CACHE' => '/tmp/bootstrap/cache/events.php',
+    'APP_PACKAGES_CACHE' => '/tmp/bootstrap/cache/packages.php',
+    'APP_ROUTES_CACHE' => '/tmp/bootstrap/cache/routes-v7.php',
+    'APP_SERVICES_CACHE' => '/tmp/bootstrap/cache/services.php',
+];
+
+foreach ($overrides as $key => $value) {
+    putenv("{$key}={$value}");
+    $_ENV[$key] = $value;
+    $_SERVER[$key] = $value;
+}
 
 $dirs = [
-    $tmpStorage . '/app',
-    $tmpStorage . '/framework/cache/data',
-    $tmpStorage . '/framework/sessions',
-    $tmpStorage . '/framework/views',
-    $tmpStorage . '/logs',
-    $tmpBootstrapCache,
+    '/tmp/storage/app',
+    '/tmp/storage/framework/cache/data',
+    '/tmp/storage/framework/sessions',
+    '/tmp/storage/framework/views',
+    '/tmp/storage/logs',
+    '/tmp/bootstrap/cache',
 ];
 
 foreach ($dirs as $dir) {
     if (!is_dir($dir)) {
-        mkdir($dir, 0755, true);
+        mkdir($dir, 0777, true);
     }
 }
 
-// 2. Override environment path Laravel agar mengarah ke /tmp
-$_ENV['APP_STORAGE_PATH'] = $tmpStorage;
-putenv("APP_STORAGE_PATH={$tmpStorage}");
-
-// 3. Muat file bootstrap Laravel secara manual
 require __DIR__ . '/../vendor/autoload.php';
+
+/** @var Application $app */
 $app = require_once __DIR__ . '/../bootstrap/app.php';
+$app->useStoragePath('/tmp/storage');
 
-if (method_exists($app, 'useBootstrapPath')) {
-    $app->useBootstrapPath('/tmp/bootstrap');
-}
-
-// 4. Jalankan aplikasi Laravel
-$app->handleRequest(\Illuminate\Http\Request::capture());
+$app->handleRequest(Request::capture());
