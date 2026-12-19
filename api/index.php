@@ -3,6 +3,8 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 
+define('LARAVEL_START', microtime(true));
+
 $overrides = [
     'LOG_CHANNEL' => 'stderr',
     'CACHE_STORE' => 'array',
@@ -32,6 +34,11 @@ foreach ([
     if (!is_dir($dir)) {
         mkdir($dir, 0777, true);
     }
+}
+
+$maintenance = '/tmp/storage/framework/maintenance.php';
+if (file_exists($maintenance)) {
+    require $maintenance;
 }
 
 require __DIR__ . '/../vendor/autoload.php';
